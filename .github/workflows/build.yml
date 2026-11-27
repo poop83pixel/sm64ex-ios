@@ -17,7 +17,9 @@ jobs:
 
       - name: Install build tools
         run: |
-          brew install make coreutils
+          brew install make coreutils gcc
+          ln -sf $(which cpp-15) /opt/homebrew/bin/cpp-12
+          ln -sf $(which gcc-15) /opt/homebrew/bin/gcc-12
 
       - name: Build SDL2 static library for iOS 12
         run: |
