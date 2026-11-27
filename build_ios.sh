@@ -5,4 +5,5 @@ export IOSLIBS="../ioslib/lib"
 export CODE_SIGN_IDENTITY="-"
 export CODE_SIGN_ENTITLEMENTS="sm64ios.entitlements"
 
-gmake ios -j4 TARGET_IOS=1 TARGET_OS_IOS=1
+gmake ios -j4 TARGET_IOS=1 TARGET_OS_IOS=1 AS="clang -arch arm64 -c -x assembler-with-cpp -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk"
+
