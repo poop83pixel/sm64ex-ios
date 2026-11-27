@@ -1,0 +1,54 @@
+name: Build SM64EX iOS 12
+
+on:
+  push:
+    branches: [ ios ]
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-13
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build tools
+        run: |
+          brew install make coreutils
+
+      - name: Build SDL2 static library for iOS 12
+        run: |
+          git clone --depth 1 --branch release-2.28.5 https://github.com ../SDL2-src
+          xcodebuild -project ../SDL2-src/Xcode/SDL/SDL.xcodeproj \
+            -target "Static Library-iOS" \
+            -configuration Release \
+            -sdk iphoneos \
+            ARCHS="arm64" \
+            ONLY_ACTIVE_ARCH=NO \
+            IPHONEOS_DEPLOYMENT_TARGET=12.0 \
+            SYMROOT="$PWD/../SDL2-build"
+          mkdir -p ../ioslib/include/SDL2 ../ioslib/lib
+          cp -r ../SDL2-src/include/* ../ioslib/include/SDL2/
+          cp ../SDL2-build/Release-iphoneos/libSDL2.a ../ioslib/lib/
+
+      - name: Download baserom from private repo
+        env:
+          ROM_TOKEN: ${{ secrets.ROM_TOKEN }}
+        run: |
+          git clone --depth 1 https://x-access-token:${ROM_TOKEN}@://github.com ../assets-tmp
+          cp ../assets-tmp/baserom.us.z64 ./baserom.us.z64
+          rm -rf ../assets-tmp
+
+      - name: Build SM64EX for iOS 12
+        run: |
+          chmod +x build_ios.sh
+          ./build_ios.sh
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm64ex-ios12
+          path: build/sm64.us.f3dex2e.ipa
