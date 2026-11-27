@@ -3,6 +3,7 @@ export CXX="clang++ -arch arm64 -mios-version-min=12.0 -fobjc-weak -std=c++11 -W
 export IOSINCLUDE="../ioslib/include"
 export IOSLIB="../ioslib/lib"
 export CODE_SIGN_IDENTITY="-"
+
 printf '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com"><plist version="1.0"><dict/></plist>' > /tmp/entitlements.plist
 export CODE_SIGN_ENTITLEMENTS="/tmp/entitlements.plist"
 
@@ -40,7 +41,95 @@ cp "${in}.bin" "$out"
 EOF
 chmod +x /tmp/ios_objcopy.sh
 
-gmake ios -j4 TARGET_IOS=1 TARGET_OS_IOS=1 IOSLIB="../ioslib/lib" IOSINCLUDE="../ioslib/include" AS="/tmp/ios_as.sh" OBJCOPY="/tmp/ios_objcopy.sh"
+gmake -j4 TARGET_IOS=1 TARGET_OS_IOS=1 IOSLIB="../ioslib/lib" IOSINCLUDE="../ioslib/include" AS="/tmp/ios_as.sh" OBJCOPY="/tmp/ios_objcopy.sh"
+
+# Empaquetado limpio del .app e .ipa con Storyboards y Assets compilados
+rm -rf build/Payload build/sm64ios.ipa
+mkdir -p build/Payload/sm64ios.app/Base.lproj
+cp build/us_pc/sm64ios build/Payload/sm64ios.app/sm64ios
+
+# Compilar Storyboards (Main.storyboard contiene TouchControlsViewController)
+ibtool --compile build/Payload/sm64ios.app/Base.lproj/Main.storyboardc src/ios/Main.storyboard
+ibtool --compile build/Payload/sm64ios.app/Base.lproj/LaunchScreen.storyboardc src/ios/LaunchScreen.storyboard
+
+# Compilar Assets.xcassets a Assets.car (iconos de botones táctiles y AppIcon)
+actool --compile build/Payload/sm64ios.app \
+  --platform iphoneos \
+  --minimum-deployment-target 12.0 \
+  --app-icon AppIcon \
+  --output-partial-info-plist /tmp/assetcatalog_generated_info.plist \
+  sm64ios/sm64ios/Assets.xcassets
+
+# Crear Info.plist completo para iPad y iPhone (iOS 12+)
+cat << 'EOF' > build/Payload/sm64ios.app/Info.plist
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>Super Mario 64</string>
+	<key>CFBundleExecutable</key>
+	<string>sm64ios</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.poop83pixel.sm64ios</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Super Mario 64</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>iPhoneOS</string>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>12.0</string>
+	<key>UIDeviceFamily</key>
+	<array>
+		<integer>1</integer>
+		<integer>2</integer>
+	</array>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UIRequiresFullScreen</key>
+	<true/>
+	<key>UIStatusBarHidden</key>
+	<true/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>
+EOF
+
+codesign -f -s "-" --entitlements "/tmp/entitlements.plist" build/Payload/sm64ios.app
+cd build && zip -r -q sm64ios.ipa Payload && cd ..
+
 
 
 
