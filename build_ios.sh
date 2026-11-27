@@ -5,7 +5,30 @@ export IOSLIBS="../ioslib/lib"
 export CODE_SIGN_IDENTITY="-"
 export CODE_SIGN_ENTITLEMENTS="sm64ios.entitlements"
 
-gmake ios -j4 TARGET_IOS=1 TARGET_OS_IOS=1 AS="aarch64-elf-as"
+cat << 'EOF' > /tmp/ios_as.sh
+#!/bin/bash
+out=""
+args=()
+prev=""
+for a in "$@"; do
+  if [[ "$prev" == "-o" ]]; then out="$a"; prev=""; continue; fi
+  if [[ "$a" == "-o" ]]; then prev="-o"; continue; fi
+  args+=("$a")
+done
+aarch64-elf-as "${args[@]}" -o "${out}.elf" || exit 1
+aarch64-elf-objcopy -O binary -j .rodata "${out}.elf" "${out}.bin" || exit 1
+{
+  echo '.section __TEXT,__const'
+  aarch64-elf-nm -n --defined-only "${out}.elf" | awk '$2=="R" || $2=="r" || $2=="D" || $2=="d" {
+    printf ".globl _%s\n.set _%s, _seq_base + 0x%s\n", $3, $3, $1
+  }'
+  echo '_seq_base:'
+  printf '.incbin "%s.bin"\n' "$out"
+} | clang -arch arm64 -mios-version-min=12.0 -c -x assembler - -o "$out"
+EOF
+chmod +x /tmp/ios_as.sh
+gmake ios -j4 TARGET_IOS=1 TARGET_OS_IOS=1 AS="/tmp/ios_as.sh"
+
 
 
 
