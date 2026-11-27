@@ -5,6 +5,8 @@ export IOSLIB="../ioslib/lib"
 export CODE_SIGN_IDENTITY="-"
 export CODE_SIGN_ENTITLEMENTS="sm64ios/sm64ios/sm64ios.entitlements"
 
+cp ../ioslib/lib/libSDL2.a ./libSDL2.a
+
 cat << 'EOF' > /tmp/ios_as.sh
 #!/bin/bash
 out=""
@@ -37,7 +39,7 @@ cp "${in}.bin" "$out"
 EOF
 chmod +x /tmp/ios_objcopy.sh
 
-gmake ios -j4 TARGET_IOS=1 TARGET_OS_IOS=1 AS="/tmp/ios_as.sh" OBJCOPY="/tmp/ios_objcopy.sh"
+gmake ios -j4 TARGET_IOS=1 TARGET_OS_IOS=1 IOSLIB="../ioslib/lib" IOSINCLUDE="../ioslib/include" AS="/tmp/ios_as.sh" OBJCOPY="/tmp/ios_objcopy.sh"
 
 
 
