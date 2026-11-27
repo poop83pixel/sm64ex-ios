@@ -17,7 +17,7 @@ jobs:
 
       - name: Install build tools
         run: |
-          brew install make coreutils gcc
+          brew install make coreutils gcc aarch64-elf-binutils
           ln -sf $(which cpp-15) /opt/homebrew/bin/cpp-12
           ln -sf $(which gcc-15) /opt/homebrew/bin/gcc-12
 
