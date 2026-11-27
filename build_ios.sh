@@ -3,7 +3,8 @@ export CXX="clang++ -arch arm64 -mios-version-min=12.0 -fobjc-weak -std=c++11 -W
 export IOSINCLUDE="../ioslib/include"
 export IOSLIB="../ioslib/lib"
 export CODE_SIGN_IDENTITY="-"
-export CODE_SIGN_ENTITLEMENTS="sm64ios/sm64ios/sm64ios.entitlements"
+printf '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com"><plist version="1.0"><dict/></plist>' > /tmp/entitlements.plist
+export CODE_SIGN_ENTITLEMENTS="/tmp/entitlements.plist"
 
 cp ../ioslib/lib/libSDL2.a ./libSDL2.a
 
