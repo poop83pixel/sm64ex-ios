@@ -55,5 +55,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: sm64ex-ios12
-          path: build/sm64.us.f3dex2e.ipa
-
+          path: build/sm64ios.ipa

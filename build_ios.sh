@@ -1,9 +1,9 @@
 export CC="clang -arch arm64 -mios-version-min=12.0 -fobjc-weak -Wno-incompatible-function-pointer-types -Wno-int-conversion -Wno-implicit-function-declaration -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk -DUSE_GLES -DAAPI_SDL2 -DWAPI_SDL2 -DTARGET_OS_IOS"
 export CXX="clang++ -arch arm64 -mios-version-min=12.0 -fobjc-weak -std=c++11 -Wno-incompatible-function-pointer-types -Wno-int-conversion -Wno-implicit-function-declaration -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk -DUSE_GLES -DAAPI_SDL2 -DWAPI_SDL2 -DTARGET_OS_IOS"
 export IOSINCLUDE="../ioslib/include"
-export IOSLIBS="../ioslib/lib"
+export IOSLIB="../ioslib/lib"
 export CODE_SIGN_IDENTITY="-"
-export CODE_SIGN_ENTITLEMENTS="sm64ios.entitlements"
+export CODE_SIGN_ENTITLEMENTS="sm64ios/sm64ios/sm64ios.entitlements"
 
 cat << 'EOF' > /tmp/ios_as.sh
 #!/bin/bash
@@ -38,6 +38,7 @@ EOF
 chmod +x /tmp/ios_objcopy.sh
 
 gmake ios -j4 TARGET_IOS=1 TARGET_OS_IOS=1 AS="/tmp/ios_as.sh" OBJCOPY="/tmp/ios_objcopy.sh"
+
 
 
 
