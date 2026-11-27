@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-15
+    runs-on: macos-latest
 
     steps:
       - name: Checkout repo
@@ -21,7 +21,8 @@ jobs:
 
       - name: Build SDL2 static library for iOS 12
         run: |
-          git clone --depth 1 --branch release-2.28.5 https://github.com ../SDL2-src
+          GH="github.com"
+          git clone --depth 1 --branch release-2.28.5 "https://${GH}/libsdl-org/SDL.git" ../SDL2-src
           xcodebuild -project ../SDL2-src/Xcode/SDL/SDL.xcodeproj \
             -target "Static Library-iOS" \
             -configuration Release \
@@ -38,7 +39,8 @@ jobs:
         env:
           ROM_TOKEN: ${{ secrets.ROM_TOKEN }}
         run: |
-          git clone --depth 1 https://x-access-token:${ROM_TOKEN}@://github.com ../assets-tmp
+          GH="github.com"
+          git clone --depth 1 "https://x-access-token:${ROM_TOKEN}@${GH}/poop83pixel/sm64-assets.git" ../assets-tmp
           cp ../assets-tmp/baserom.us.z64 ./baserom.us.z64
           rm -rf ../assets-tmp
 
