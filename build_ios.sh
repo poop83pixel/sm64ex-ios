@@ -1,5 +1,5 @@
-export CC="clang -arch arm64 -mios-version-min=12.0 -fobjc-weak -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk -DUSE_GLES -DAAPI_SDL2 -DWAPI_SDL2 -DTARGET_OS_IOS"
-export CXX="clang++ -arch arm64 -mios-version-min=12.0 -fobjc-weak -std=c++11 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk -DUSE_GLES -DAAPI_SDL2 -DWAPI_SDL2 -DTARGET_OS_IOS"
+export CC="clang -arch arm64 -mios-version-min=12.0 -fobjc-weak -Wno-incompatible-function-pointer-types -Wno-int-conversion -Wno-implicit-function-declaration -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk -DUSE_GLES -DAAPI_SDL2 -DWAPI_SDL2 -DTARGET_OS_IOS"
+export CXX="clang++ -arch arm64 -mios-version-min=12.0 -fobjc-weak -std=c++11 -Wno-incompatible-function-pointer-types -Wno-int-conversion -Wno-implicit-function-declaration -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS.sdk -DUSE_GLES -DAAPI_SDL2 -DWAPI_SDL2 -DTARGET_OS_IOS"
 export IOSINCLUDE="../ioslib/include"
 export IOSLIBS="../ioslib/lib"
 export CODE_SIGN_IDENTITY="-"
