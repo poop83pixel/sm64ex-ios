@@ -30,7 +30,8 @@ chmod +x /tmp/ios_as.sh
 
 cat << 'EOF' > /tmp/ios_objcopy.sh
 #!/bin/bash
-in="${@: -2:1}"
+in=""
+for a in "$@"; do [[ "$a" == *.o ]] && in="$a"; done
 out="${@: -1:1}"
 cp "${in}.bin" "$out"
 EOF
