@@ -27,7 +27,16 @@ aarch64-elf-objcopy -O binary -j .rodata "${out}.elf" "${out}.bin" || exit 1
 } | clang -arch arm64 -mios-version-min=12.0 -c -x assembler - -o "$out"
 EOF
 chmod +x /tmp/ios_as.sh
-gmake ios -j4 TARGET_IOS=1 TARGET_OS_IOS=1 AS="/tmp/ios_as.sh"
+
+cat << 'EOF' > /tmp/ios_objcopy.sh
+#!/bin/bash
+in="${@: -2:1}"
+out="${@: -1:1}"
+cp "${in}.bin" "$out"
+EOF
+chmod +x /tmp/ios_objcopy.sh
+
+gmake ios -j4 TARGET_IOS=1 TARGET_OS_IOS=1 AS="/tmp/ios_as.sh" OBJCOPY="/tmp/ios_objcopy.sh"
 
 
 
