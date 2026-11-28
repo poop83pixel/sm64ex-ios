@@ -48,9 +48,12 @@ rm -rf build/Payload build/sm64ios.ipa
 mkdir -p build/Payload/sm64ios.app/Base.lproj
 cp build/us_pc/sm64ios build/Payload/sm64ios.app/sm64ios
 
-# Compilar Storyboards (Main.storyboard contiene TouchControlsViewController)
-ibtool --compile build/Payload/sm64ios.app/Base.lproj/Main.storyboardc src/ios/Main.storyboard
-ibtool --compile build/Payload/sm64ios.app/Base.lproj/LaunchScreen.storyboardc src/ios/LaunchScreen.storyboard
+# Buscar y compilar Storyboards (Main.storyboard contiene TouchControlsViewController)
+MAIN_SB=$(find src ios sm64ios -name "Main.storyboard" | head -n 1)
+LAUNCH_SB=$(find src ios sm64ios -name "LaunchScreen.storyboard" | head -n 1)
+
+ibtool --minimum-deployment-target 12.0 --compile build/Payload/sm64ios.app/Base.lproj/Main.storyboardc "$MAIN_SB"
+ibtool --minimum-deployment-target 12.0 --compile build/Payload/sm64ios.app/Base.lproj/LaunchScreen.storyboardc "$LAUNCH_SB"
 
 # Compilar Assets.xcassets a Assets.car (iconos de botones táctiles y AppIcon)
 actool --compile build/Payload/sm64ios.app \
@@ -60,7 +63,7 @@ actool --compile build/Payload/sm64ios.app \
   --output-partial-info-plist /tmp/assetcatalog_generated_info.plist \
   sm64ios/sm64ios/Assets.xcassets
 
-# Crear Info.plist completo para iPad y iPhone (iOS 12+)
+# Crear Info.plist completo para iPad y iPhone (SIN UIMainStoryboardFile porque SDL2 carga Main manualmente)
 cat << 'EOF' > build/Payload/sm64ios.app/Info.plist
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
@@ -103,8 +106,6 @@ cat << 'EOF' > build/Payload/sm64ios.app/Info.plist
 	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
-	<key>UIMainStoryboardFile</key>
-	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
 		<string>arm64</string>
@@ -129,9 +130,6 @@ EOF
 
 codesign -f -s "-" --entitlements "/tmp/entitlements.plist" build/Payload/sm64ios.app
 cd build && zip -r -q sm64ios.ipa Payload && cd ..
-
-
-
 
 
 
